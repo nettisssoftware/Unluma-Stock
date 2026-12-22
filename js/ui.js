@@ -231,23 +231,41 @@ class GalleryUI {
   }
 
   async loadMoreImages() {
-    // Solo cargar si estamos en tab de imágenes
-    if (this.currentTab !== "images" || this.api.isLoading || !this.api.hasMore)
-      return;
+    if (this.currentTab !== "images" || this.api.isLoading || !this.api.hasMore) return;
 
-    this.showLoadingIndicator();
+    try {
+      const nextPage = this.api.currentPage + 1;
+      const data = await this.api.fetchImages(nextPage, 10);
+      if (!data || !Array.isArray(data.photos) || data.photos.length === 0) return;
 
-    await new Promise((resolve) => setTimeout(resolve, 300));
+      const photos = data.photos;
+      const skeletons = this.masonry.addSkeletonItems(photos.map((photo) => ({
+        kind: "image",
+        aspectRatio: Number(photo.width) > 0 && Number(photo.height) > 0
+          ? photo.width / photo.height
+          : 4 / 3,
+      })));
 
-    const nextPage = this.api.currentPage + 1;
-    const data = await this.api.fetchImages(nextPage);
-
-    if (data && data.photos && data.photos.length > 0) {
-      const items = data.photos.map((photo) => this.createImageElement(photo));
-      this.masonry.addItems(items);
+      await Promise.all(photos.map(async (photo, index) => {
+        await this.preloadGalleryImage(photo.src?.medium);
+        this.masonry.replaceItem(skeletons[index], this.createImageElement(photo));
+      }));
+    } catch (error) {
+      console.error("Error loading images:", error);
+    } finally {
+      this.hideLoadingIndicator();
     }
+  }
 
-    this.hideLoadingIndicator();
+  preloadGalleryImage(url) {
+    if (!url) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(true);
+      image.onerror = () => resolve(false);
+      image.src = url;
+      if (image.complete) resolve(image.naturalWidth > 0);
+    });
   }
   createImageElement(photo) {
     const item = document.createElement("div");
@@ -258,7 +276,7 @@ class GalleryUI {
     img.className = "masonry-image";
     img.src = photo.src.medium;
     img.alt = photo.alt || "Imágen de Unluma Photos. ";
-    img.loading = "lazy";
+    img.loading = "eager";
 
     // ⭐ CLAVE: Reservar el espacio de la imagen ANTES de que cargue
     // Esto permite que el masonry calcule la altura correcta desde el primer frame
@@ -372,22 +390,15 @@ class GalleryUI {
   }
 
   showLoadingIndicator() {
-    // Ocultar el indicador antiguo si existe
-    this.hideLoadingIndicator();
-
-    // Crear nuevos skeletons
-    const skeletonCount = 30;
-    const skeletonContainer = this.masonry.createSkeletonLoaders(skeletonCount);
-
-    // Agregar skeletons al contenedor de loading
-    this.loadingIndicator.innerHTML = "";
-    this.loadingIndicator.appendChild(skeletonContainer);
-    this.loadingIndicator.style.display = "block";
+    // Los Skeletons se crean después de recibir las dimensiones de Pexels.
+    if (this.loadingIndicator) this.loadingIndicator.style.display = "none";
   }
 
   hideLoadingIndicator() {
-    this.loadingIndicator.style.display = "none";
-    this.loadingIndicator.innerHTML = "";
+    if (this.loadingIndicator) {
+      this.loadingIndicator.style.display = "none";
+      this.loadingIndicator.innerHTML = "";
+    }
   }
 
   // Métodos para el modal de imagen
@@ -1548,30 +1559,35 @@ class VideosUI {
 
   // Cargar videos en el masonry
   async loadVideos(page = 1) {
-    // Verificar que estamos en tab de videos
     if (!this.api || this.api.isLoading || !this.api.hasMore) return false;
 
     try {
-      const data = await this.api.fetchVideos(page);
-
-      if (data && data.videos && data.videos.length > 0) {
-        const videoElements = data.videos.map((video) =>
-          this.createVideoElement(video),
-        );
-
-        // Ocultar mensaje de carga
+      const data = await this.api.fetchVideos(page, 10);
+      if (!data || !Array.isArray(data.videos) || data.videos.length === 0) {
         this.hideLoadingMessage();
-
-        this.masonry.addItems(videoElements);
-        return true;
+        return false;
       }
+
+      const videos = data.videos;
+      const skeletons = this.masonry.addSkeletonItems(videos.map((video) => ({
+        kind: "video",
+        aspectRatio: Number(video.width) > 0 && Number(video.height) > 0
+          ? video.width / video.height
+          : 16 / 9,
+      })));
+
+      await Promise.all(videos.map(async (video, index) => {
+        await this.preloadGalleryImage(video.video_pictures?.[0]?.picture);
+        this.masonry.replaceItem(skeletons[index], this.createVideoElement(video));
+      }));
+
+      this.hideLoadingMessage();
+      return true;
     } catch (error) {
       console.error("Error loading videos:", error);
-      // Ocultar mensaje de carga en caso de error también
       this.hideLoadingMessage();
+      return false;
     }
-
-    return false;
   }
 
   // Método para mostrar mensaje de carga
