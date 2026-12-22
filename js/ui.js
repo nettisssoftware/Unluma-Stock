@@ -887,72 +887,77 @@ class VideosUI {
     this.attachVideoPlayerEvents();
   }
 
-  // ===== NUEVAS FUNCIONES PARA SELECTOR DE CALIDAD =====
+  // ===== SELECTOR DE CALIDAD =====
 
-  // Extraer todas las calidades disponibles del video
+  // Devuelve una etiqueta basada en las dimensiones reales, no en "hd"/"sd".
+  getVideoResolutionLabel(file) {
+    if (!file) return "Resolución no informada";
+
+    const width = Number(file.width);
+    const height = Number(file.height);
+
+    if (Number.isFinite(width) && width > 0 &&
+        Number.isFinite(height) && height > 0) {
+      const standardHeight = [2160, 1440, 1080, 720, 576, 480]
+        .find((value) => Math.abs(height - value) <= 8);
+      const qualityLabel = standardHeight ? `${standardHeight}p` : "";
+      return qualityLabel || `${width}×${height}`;
+    }
+
+    const quality = String(file.quality || "").toLowerCase();
+    if (quality === "hd") return "HD";
+    if (quality === "sd") return "SD";
+    return quality ? this.formatQualityLabel(quality) : "Resolución no informada";
+  }
+
+  // Cada archivo se conserva como opción: "hd" puede incluir varias dimensiones.
   extractAvailableQualities(videoFiles) {
-    if (!videoFiles || videoFiles.length === 0) return [];
+    if (!Array.isArray(videoFiles) || videoFiles.length === 0) return [];
 
-    // Mapeo de calidad a resolución aproximada
-    const qualityMap = {
-      sd: "480p",
-      hd: "720p",
-      "1080p": "1080p",
-      "4k": "2160p",
-      "720p": "720p",
-    };
+    const available = videoFiles
+      .map((file, index) => {
+        if (!file || !file.link) return null;
 
-    // Orden de preferencia para mostrar
-    const qualityOrder = ["4k", "2160p", "1080p", "hd", "720p", "sd"];
+        const width = Number(file.width) || 0;
+        const height = Number(file.height) || 0;
+        const dimensions = width && height ? `${width}×${height}` : "";
+        const qualityLabel = this.getVideoResolutionLabel(file);
 
-    // Obtener calidades únicas
-    const uniqueQualities = [];
-    videoFiles.forEach((file) => {
-      if (file.quality && file.link) {
-        const quality = file.quality.toLowerCase();
-        if (!uniqueQualities.some((q) => q.id === quality)) {
-          uniqueQualities.push({
-            id: quality,
-            label: qualityMap[quality] || this.formatQualityLabel(quality),
-            file: file,
-            resolution:
-              file.width && file.height
-                ? `${file.width}x${file.height}`
-                : qualityMap[quality] || "",
-          });
-        }
-      }
+        return {
+          id: `file-${index}-${width}x${height}`,
+          label: qualityLabel,
+          file,
+          resolution: dimensions || String(file.quality || "").toUpperCase(),
+          pixels: width * height,
+        };
+      })
+      .filter(Boolean);
+
+    // Ordena por resolución real; los archivos sin dimensiones quedan al final.
+    available.sort((a, b) => {
+      if (a.pixels && b.pixels) return b.pixels - a.pixels;
+      if (a.pixels) return -1;
+      if (b.pixels) return 1;
+      return 0;
     });
 
-    // Ordenar por calidad (de mayor a menor)
-    uniqueQualities.sort((a, b) => {
-      const indexA =
-        qualityOrder.indexOf(a.id) !== -1 ? qualityOrder.indexOf(a.id) : 999;
-      const indexB =
-        qualityOrder.indexOf(b.id) !== -1 ? qualityOrder.indexOf(b.id) : 999;
-      return indexA - indexB;
-    });
-
-    // Agregar opción "Auto" al principio
-    uniqueQualities.unshift({
+    available.unshift({
       id: "auto",
       label: "Auto",
       file: null,
-      resolution: "HD Recomendada",
+      resolution: "Mejor opción equilibrada",
+      pixels: 0,
     });
 
-    return uniqueQualities;
+    return available;
   }
 
-  // Formatear etiqueta de calidad
+  // Formatear etiquetas de calidad que no tengan dimensiones conocidas.
   formatQualityLabel(quality) {
-    if (quality.includes("k")) {
-      return quality.toUpperCase();
-    } else if (quality.includes("p")) {
-      return quality;
-    } else {
-      return quality.charAt(0).toUpperCase() + quality.slice(1);
-    }
+    const value = String(quality || "");
+    if (value.toLowerCase().includes("k")) return value.toUpperCase();
+    if (value.toLowerCase().includes("p")) return value;
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
   }
 
   // Renderizar opciones de calidad en el dropdown
@@ -1002,13 +1007,15 @@ class VideosUI {
 
     console.log(`🔄 Cambiando calidad a: ${qualityId}`);
 
-    // Si es "auto", usar la función getBestVideoQuality
+    let selectedFile = qualityFile;
+
+    // Auto selecciona una resolución equilibrada según las dimensiones reales.
     if (qualityId === "auto") {
-      const autoFile = this.getBestVideoQuality(
-        this.currentVideoData.video_files,
-      );
-      if (autoFile && autoFile.link) {
-        this.loadVideoWithQuality(autoFile, currentTime, wasPlaying, qualityId);
+      selectedFile = this.getBestVideoQuality(this.currentVideoData.video_files);
+      if (selectedFile && selectedFile.link) {
+        this.loadVideoWithQuality(selectedFile, currentTime, wasPlaying, qualityId);
+      } else {
+        return;
       }
     }
     // Si es una calidad específica
@@ -1026,8 +1033,9 @@ class VideosUI {
 
     // Actualizar UI
     this.currentQuality = qualityId;
-    this.currentQualityFile = qualityFile;
-    this.qualityText.textContent = this.getQualityDisplayLabel(qualityId);
+    this.currentQualityFile = selectedFile;
+    this.qualityText.textContent =
+      qualityId === "auto" ? "Auto" : this.getVideoResolutionLabel(selectedFile);
     this.qualityButton.classList.toggle("active", qualityId !== "auto");
 
     // Actualizar opciones activas
@@ -1151,19 +1159,10 @@ class VideosUI {
     }, 10000); // 10 segundos timeout
   }
 
-  // Obtener etiqueta para mostrar
-  getQualityDisplayLabel(qualityId) {
-    const labels = {
-      auto: "Auto",
-      sd: "480p",
-      hd: "720p",
-      "720p": "720p",
-      "1080p": "1080p",
-      "4k": "4K",
-      "2160p": "4K",
-    };
-
-    return labels[qualityId] || this.formatQualityLabel(qualityId);
+  // Obtener etiqueta para mostrar sin inferir resolución desde la categoría hd/sd.
+  getQualityDisplayLabel(qualityId, videoFile = this.currentQualityFile) {
+    if (qualityId === "auto") return "Auto";
+    return this.getVideoResolutionLabel(videoFile);
   }
 
   // Mostrar/ocultar opciones de calidad
@@ -1460,35 +1459,40 @@ class VideosUI {
   }
 
   getBestVideoQuality(videoFiles) {
-    if (!videoFiles || videoFiles.length === 0) return null;
+    if (!Array.isArray(videoFiles) || videoFiles.length === 0) return null;
 
-    // ESTRATEGIA SUPER CONSERVADORA: Solo HD o SD
-    const preferredQualities = ["720p", "hd", "sd", "medium"];
+    const validFiles = videoFiles.filter((file) => file && file.link);
+    if (validFiles.length === 0) return null;
 
-    for (const quality of preferredQualities) {
-      const videoFile = videoFiles.find(
-        (file) => file.quality && file.quality.toLowerCase() === quality,
-      );
-      if (videoFile) {
-        console.log(`✅ Calidad seleccionada: ${quality}`);
-        return videoFile;
-      }
-    }
-
-    // Si no hay HD/SD, buscar cualquier cosa que no sea 4K/large
-    const fallbackFile = videoFiles.find(
-      (file) =>
-        file.quality && !["4k", "large"].includes(file.quality.toLowerCase()),
+    const withDimensions = validFiles.filter(
+      (file) => Number(file.width) > 0 && Number(file.height) > 0,
     );
 
-    if (fallbackFile) {
-      console.log(`🔄 Fallback calidad: ${fallbackFile.quality}`);
-      return fallbackFile;
+    if (withDimensions.length > 0) {
+      const maxBalancedPixels = 1920 * 1080;
+      const balancedFiles = withDimensions.filter(
+        (file) => Number(file.width) * Number(file.height) <= maxBalancedPixels,
+      );
+
+      // Prioriza la mayor resolución hasta Full HD; si no existe, la menor disponible.
+      const candidates = balancedFiles.length > 0 ? balancedFiles : withDimensions;
+      return [...candidates].sort((a, b) => {
+        const pixelsA = Number(a.width) * Number(a.height);
+        const pixelsB = Number(b.width) * Number(b.height);
+        return balancedFiles.length > 0 ? pixelsB - pixelsA : pixelsA - pixelsB;
+      })[0];
     }
 
-    // Último recurso: el primero disponible
-    console.log("⚠️ Último recurso: primer video");
-    return videoFiles[0];
+    // Compatibilidad con respuestas que no incluyan dimensiones.
+    const preferredQualities = ["hd", "sd"];
+    for (const quality of preferredQualities) {
+      const match = validFiles.find(
+        (file) => String(file.quality || "").toLowerCase() === quality,
+      );
+      if (match) return match;
+    }
+
+    return validFiles[0];
   }
 
   downloadVideo(videoData) {
