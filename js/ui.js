@@ -1362,15 +1362,17 @@ class VideosUI {
     console.log("🎬 Iniciando reproducción de video...");
     this.currentVideoData = videoData; // Guardar referencia para descargar/compartir
 
-    // NUEVO: Extraer calidades disponibles
+    // Extraer calidades disponibles y reiniciar el selector para este video.
     this.availableQualities = this.extractAvailableQualities(
       videoData.video_files,
     );
+    this.currentQuality = "auto";
+    this.currentQualityFile = null;
 
-    //Canselar cualquier operación de calidad
+    // Cancelar cualquier operación de calidad anterior.
     this.currentQualityLoadId = null;
 
-    // NUEVO: Renderizar opciones de calidad
+    // Renderizar opciones con "Auto" ya seleccionado.
     this.renderQualityOptions(this.availableQualities);
 
     // Pausar cualquier reproducción previa
