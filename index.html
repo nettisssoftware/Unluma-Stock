@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=9af4e2a2-70b0-4a58-a3f9-074dba3410f8
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Unluma - Free Stock Photos, Royalty-Free Images y HD Videos</title>
+	<meta name="description"
+		content="Download high-quality free stock photos, royalty-free images, and HD videos. Free Pexels alternative with millions of professional photos, vectors, and videos for commercial use.">
+	<meta name="keywords"
+		content="free stock photos, royalty free images, free images, stock photography, free photos, Pexels, Unsplash, Pixabay, free videos, HD videos, stock videos, commercial use photos">
+	<meta name="author" content="Unluma">
+
+	<!-- Open Graph Meta Tags -->
+	<meta property="og:title" content="Unluma - Free Stock Photos & HD Videos">
+	<meta property="og:description"
+		content="Download high-quality free stock photos, royalty-free images, and HD videos for commercial use.">
+	<meta property="og:type" content="website">
+	<meta property="og:image" content="https://unluma.netlify.app/img/preview-image.jpg">
+	<meta property="og:url" content="https://unluma.netlify.app/">
+
+	<!-- Twitter Card Meta Tags -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Unluma - Free Stock Photos & HD Videos">
+	<meta name="twitter:description"
+		content="Download high-quality free stock photos, royalty-free images, and HD videos.">
+	<meta name="twitter:image" content="https://unluma.netlify.app/img/preview-image.jpg">
+
+	<!-- Canonical URL -->
+	<link rel="canonical" href="https://unluma.netlify.app/">
+
+	<!-- Structured Data / Schema.org -->
+	<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Unluma",
+  "url": "https://unluma.netlify.app/",
+  "description": "Plataforma gratuita para buscar, explorar y descargar fotos e imágenes de alta calidad.",
+  "applicationCategory": "MediaApplication",
+  "operatingSystem": "All",
+  "inLanguage": ["es", "en"],
+  "creator": {
+    "@type": "Person",
+    "name": "Teo"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Unluma"
+  },
+  "featureList": [
+    "Búsqueda de imágenes HD",
+    "Descarga gratuita",
+    "Exploración por categorías",
+    "Integración con APIs como Unsplash y Pexels"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "keywords": [
+    "imágenes gratis",
+    "banco de imágenes",
+    "fotos HD",
+    "descargar imágenes",
+    "stock photos free",
+    "videos gratis HD",
+    "alternativa Unsplash",
+    "alternativa Pexels"
+  ]
+}
+</script>
+
+	<!-- Preload Critical Resources -->
+	<link rel="preload" href="css/style.css" as="style">
+	<link rel="preload" href="css/videos-ui.css" as="style">
+	<link rel="preload" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" as="style">
+
+	<!-- CSS Stylesheets -->
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/videos-ui.css">
+
+	<!-- Icons with Language Protection -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&text=+tune+sync+close+search+desktop_landscape+colors+photo_size_select_large+keyboard_arrow_up+download+share+favorite+play_arrow+more_horiz"
+		rel="stylesheet" />
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/x-icon" href="img/favicon.ico">
+	<link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+
+	<!-- Google Search Console -->
+	<meta name="google-site-verification" content="deQPXfKgSLBy-IOb51-zBkvnbm7DpJxouDRLTugct6k" />
+	<meta name="google-site-verification" content="rosiA-_IkFwApRJ26h0mGutl7GmrRdE_fUxVWUcexlU" />
+
+	<!-- Pinterest verifiend site-->
+	<meta name="p:domain_verify" content="b48867a486a6f536b64a0ed0a7a533d8" />
+	<!-- Google Font-->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<!-- Additional SEO Meta Tags -->
+	<meta name="robots" content="index, follow, max-image-preview:large">
+	<meta name="theme-color" content="#FFFFFF">
+	<meta name="format-detection" content="telephone=no">
+</head>
+
+<body>
+	<header>
+		<div class="header-content">
+			<div class="content-tabs">
+				<button class="tab-button active" data-tab="images">
+					Images
+					<span class="tab-indicator"></span>
+				</button>
+				<button class="tab-button" data-tab="videos">
+					Videos
+					<span class="tab-indicator"></span>
+				</button>
+			</div>
+
+			<div class="header-actions">
+				<button id="filterBtn" class="icon-btn" title="Filter content" aria-label="Filter content">
+					<span class="material-symbols-outlined" translate="no">tune</span>
+				</button>
+				<button id="refreshBtn" class="icon-btn" title="Refresh gallery" aria-label="Refresh gallery">
+					<span class="material-symbols-outlined" translate="no">refresh</span>
+				</button>
+				<button class="icon-btn">
+					<a href="https://t.me/unluma" target="_blank"><span class="material-symbols-outlined"
+							translate="no">groups</span></a>
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="main">
+		<div id="masonryContainer" class="masonry-container"></div>
+		<div id="loadingIndicator" class="loading-indicator">
+			<!-- Los skeletons se generarán dinámicamente aquí -->
+		</div>
+	</main>
+
+	<!-- Modal de Vista Ampliada -->
+	<div id="imageModal" class="fullscreen-modal">
+		<div class="fullscreen-modal-wrapper">
+			<div class="fullscreen-image-wrapper">
+				<img id="modalImage" src="img/preview-image.jpg" alt="">
+			</div>
+
+			<div class="image-details-panel">
+				<!-- NUEVO: Contenedor de Paleta de Colores -->
+				<div class="color-palette-container">
+					<div class="color-palette-title">Color Palette</div>
+					<div class="color-palette">
+						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
+						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
+						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
+						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
+						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
+					</div>
+				</div>
+				<h3 id="modalPhotographer"></h3>
+				<p id="modalDescription"></p>
+			</div>
+			<div class="image-action-buttons">
+
+				<button id="modalDownload" class="action-btn-download" aria-label="Download image">
+					<span class="material-symbols-outlined" translate="no">download</span>
+				</button>
+				<button id="modalShare" class="action-btn-share" aria-label="Share image">
+					<span class="material-symbols-outlined" translate="no">share</span>
+				</button>
+				<button class="action-btn-close">
+					<span class="material-symbols-outlined modal-close-btn" translate="no">close</span>
+				</button>
+			</div>
+
+		</div>
+	</div>
+
+
+	<div id="backToTop" class="back-to-top">
+		<span class="material-symbols-outlined" translate="no">keyboard_arrow_up</span>
+	</div>
+
+	<div id="filterModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2>Filter Content</h2>
+				<span class="material-symbols-outlined close" translate="no">close</span>
+			</div>
+			<div class="modal-body">
+				<div class="filter-group">
+					<label for="searchQuery"><span class="material-symbols-outlined" translate="no">search</span> Search:</label>
+					<input type="text" id="searchQuery" placeholder="Example: landscapes, animals, technology...">
+				</div>
+				<div class="filter-group">
+					<label for="orientation"><span class="material-symbols-outlined" translate="no">desktop_windows</span>
+						Orientation:</label>
+					<select id="orientation">
+						<option value="">All</option>
+						<option value="landscape">Horizontal</option>
+						<option value="portrait">Vertical</option>
+						<option value="square">Square</option>
+					</select>
+				</div>
+				<div class="filter-group">
+					<label for="color"> <span class="material-symbols-outlined" translate="no">palette</span> Main Color:</label>
+					<input type="color" id="color">
+				</div>
+				<div class="filter-group">
+					<label for="size"><span class="material-symbols-outlined" translate="no">aspect_ratio</span> Size:</label>
+					<select id="size">
+						<option value="">All</option>
+						<option value="large">Large</option>
+						<option value="medium">Medium</option>
+						<option value="small">Small</option>
+					</select>
+				</div>
+				<button id="applyFilters" class="btn-primary">Apply filters and search</button>
+
+
+				<div class="search-history">
+					<h4>Recent Searches</h4>
+					<div class="history-list">
+						<!-- El historial se cargará dinámicamente aquí -->
+					</div>
+					<button class="clear-history">Clear history</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Modal de Compartir -->
+	<div id="shareModal" class="share-modal-overlay">
+		<div class="share-modal-container">
+			<div class="share-modal-header">
+				<h3>Share with friends</h3>
+				<span class="share-close-btn" translate="no">&times;</span>
+			</div>
+			<div class="share-options-grid">
+				<button class="share-option-btn" data-platform="whatsapp" aria-label="Share on WhatsApp">
+					<i class="bi bi-whatsapp"></i>
+					<span>WhatsApp</span>
+				</button>
+				<button class="share-option-btn" data-platform="pinterest" aria-label="Share on Pinterest">
+					<i class="bi bi-pinterest"></i>
+					<span>Pinterest</span>
+				</button>
+				<button class="share-option-btn" data-platform="facebook" aria-label="Share on Facebook">
+					<i class="bi bi-facebook"></i>
+					<span>Facebook</span>
+				</button>
+				<button class="share-option-btn" data-platform="instagram" aria-label="Share on Instagram">
+					<i class="bi bi-instagram"></i>
+					<span>Instagram</span>
+				</button>
+				<button class="share-option-btn" data-platform="twitter" aria-label="Share on X">
+					<i class="bi bi-twitter-x"></i>
+					<span>X (Twitter)</span>
+				</button>
+				<button class="share-option-btn" data-platform="gmail" aria-label="Share via Gmail">
+					<i class="bi bi-envelope-at"></i>
+					<span>Gmail</span>
+				</button>
+			</div>
+			<div class="share-horizontal-scroll">
+				<div class="scroll-content">
+					<button class="share-option-btn horizontal-item" data-platform="whatsapp" aria-label="WhatsApp">
+						<i class="bi bi-whatsapp"></i>
+					</button>
+					<button class="share-option-btn horizontal-item" data-platform="pinterest" aria-label="Pinterest">
+						<i class="bi bi-pinterest"></i>
+					</button>
+					<button class="share-option-btn horizontal-item" data-platform="facebook" aria-label="Facebook">
+						<i class="bi bi-facebook"></i>
+					</button>
+					<button class="share-option-btn horizontal-item" data-platform="instagram" aria-label="Instagram">
+						<i class="bi bi-instagram"></i>
+					</button>
+					<button class="share-option-btn horizontal-item" data-platform="twitter" aria-label="X">
+						<i class="bi bi-twitter-x"></i>
+					</button>
+					<button class="share-option-btn horizontal-item" data-platform="gmail" aria-label="Gmail">
+						<i class="bi bi-envelope-at"></i>
+					</button>
+				</div>
+			</div>
+			<div class="share-additional-options">
+				<button class="additional-option-btn support-btn">
+					<span class="material-symbols-outlined" translate="no">favorite</span>
+					<span>Support Developer</span>
+				</button>
+				<button class="additional-option-btn share-page-btn">
+					<span class="material-symbols-outlined" translate="no">share</span>
+					<span>Share Page</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<script src="js/masonry.js"></script>
+	<script src="js/api.js"></script>
+	<script src="js/ui.js"></script>
+	<script src="js/script.js"></script>
+</body>
+
+</html>
