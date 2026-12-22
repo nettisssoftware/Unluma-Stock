@@ -8,8 +8,18 @@ class MasonryLayout {
   this.container.style.position='relative'; this.calculateColumns();
   this.lastContainerWidth=this.container.clientWidth;
   if ('ResizeObserver' in window) {
-   this.resizeObserver=new ResizeObserver(()=>{const width=this.container.clientWidth;if(Math.abs(width-this.lastContainerWidth)>1)this.handleResize();});
-   this.resizeObserver.observe(this.container);
+   // Observar el contenedor padre evita reaccionar a los cambios de altura
+   // que el propio Masonry aplica sobre su contenedor.
+   this.resizeFrame=null;
+   this.resizeObserver=new ResizeObserver(()=>{
+    if(this.resizeFrame!==null)return;
+    this.resizeFrame=requestAnimationFrame(()=>{
+     this.resizeFrame=null;
+     const width=this.container.clientWidth;
+     if(Math.abs(width-this.lastContainerWidth)>1)this.handleResize();
+    });
+   });
+   this.resizeObserver.observe(this.container.parentElement||this.container);
   } else window.addEventListener('resize',this.debounce(this.handleResize.bind(this),150));
  }
  debounce(fn,wait){let timer;return(...args)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),wait);};}

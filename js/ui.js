@@ -210,10 +210,8 @@ class GalleryUI {
     this.api.currentPage = 0;
     this.api.hasMore = true;
 
-    // Mostrar loading SOLO para videos
-    if (this.currentTab === "videos" && this.videosUI) {
-      this.videosUI.showLoadingMessage();
-    }
+    // Los skeletons son el único indicador de carga de la galería.
+    // El mensaje legado ocupaba una tarjeta real y alteraba las alturas del Masonry.
 
     // Cargar contenido según tab activo
     this.loadCurrentTabContent();
@@ -239,6 +237,7 @@ class GalleryUI {
       if (!data || !Array.isArray(data.photos) || data.photos.length === 0) return;
 
       const photos = data.photos;
+      const skeletonStart = performance.now();
       const skeletons = this.masonry.addSkeletonItems(photos.map((photo) => ({
         kind: "image",
         aspectRatio: Number(photo.width) > 0 && Number(photo.height) > 0
@@ -246,10 +245,15 @@ class GalleryUI {
           : 4 / 3,
       })));
 
-      await Promise.all(photos.map(async (photo, index) => {
-        await this.preloadGalleryImage(photo.src?.medium);
+      // Garantiza al menos un frame pintado y un breve tiempo visible,
+      // incluso cuando las miniaturas llegan desde caché.
+      await Promise.all([
+        Promise.all(photos.map((photo) => this.preloadGalleryImage(photo.src?.medium))),
+        this.waitForSkeletonVisibility(skeletonStart),
+      ]);
+      photos.forEach((photo, index) => {
         this.masonry.replaceItem(skeletons[index], this.createImageElement(photo));
-      }));
+      });
     } catch (error) {
       console.error("Error loading images:", error);
     } finally {
@@ -265,6 +269,15 @@ class GalleryUI {
       image.onerror = () => resolve(false);
       image.src = url;
       if (image.complete) resolve(image.naturalWidth > 0);
+    });
+  }
+
+  waitForSkeletonVisibility(startTime) {
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        const remaining = Math.max(0, 240 - (performance.now() - startTime));
+        window.setTimeout(resolve, remaining);
+      });
     });
   }
   createImageElement(photo) {
@@ -1559,16 +1572,17 @@ class VideosUI {
 
   // Cargar videos en el masonry
   async loadVideos(page = 1) {
-    if (!this.api || this.api.isLoading || !this.api.hasMore) return false;
+    if (!this.api || this.isLoadingVideos || this.api.isLoading || !this.api.hasMore) return false;
+    this.isLoadingVideos = true;
 
     try {
       const data = await this.api.fetchVideos(page, 10);
       if (!data || !Array.isArray(data.videos) || data.videos.length === 0) {
-        this.hideLoadingMessage();
         return false;
       }
 
       const videos = data.videos;
+      const skeletonStart = performance.now();
       const skeletons = this.masonry.addSkeletonItems(videos.map((video) => ({
         kind: "video",
         aspectRatio: Number(video.width) > 0 && Number(video.height) > 0
@@ -1576,18 +1590,45 @@ class VideosUI {
           : 16 / 9,
       })));
 
-      await Promise.all(videos.map(async (video, index) => {
-        await this.preloadGalleryImage(video.video_pictures?.[0]?.picture);
-        this.masonry.replaceItem(skeletons[index], this.createVideoElement(video));
-      }));
+      // VideosUI debe precargar sus propias miniaturas; el helper de GalleryUI
+      // no pertenece a esta clase y provocaba el TypeError al cambiar de tab.
+      await Promise.all([
+        Promise.all(videos.map((video) => this.preloadVideoThumbnail(video.video_pictures?.[0]?.picture))),
+        this.waitForSkeletonVisibility(skeletonStart),
+      ]);
 
-      this.hideLoadingMessage();
+      videos.forEach((video, index) => {
+        this.masonry.replaceItem(skeletons[index], this.createVideoElement(video));
+      });
       return true;
     } catch (error) {
       console.error("Error loading videos:", error);
-      this.hideLoadingMessage();
       return false;
+    } finally {
+      this.isLoadingVideos = false;
+      this.hideLoadingMessage();
     }
+  }
+
+  preloadVideoThumbnail(url) {
+    if (!url) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const image = new Image();
+      const finish = (loaded) => resolve(loaded);
+      image.onload = () => finish(true);
+      image.onerror = () => finish(false);
+      image.src = url;
+      if (image.complete) finish(image.naturalWidth > 0);
+    });
+  }
+
+  waitForSkeletonVisibility(startTime) {
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        const remaining = Math.max(0, 240 - (performance.now() - startTime));
+        window.setTimeout(resolve, remaining);
+      });
+    });
   }
 
   // Método para mostrar mensaje de carga
