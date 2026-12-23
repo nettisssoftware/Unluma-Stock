@@ -77,17 +77,13 @@
 
 	<!-- Preload Critical Resources -->
 	<link rel="preload" href="css/style.css" as="style">
-	<link rel="preload" href="css/videos-ui.css" as="style">
 	<link rel="preload" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" as="style">
 
 	<!-- CSS Stylesheets -->
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="css/videos-ui.css">
 
-	<!-- Icons with Language Protection -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-	<link
-		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&text=+tune+settings+sync+close+search+home+bookmark+desktop_landscape+colors+photo_size_select_large+keyboard_arrow_up+download+share+favorite+play_arrow+more_horiz"
+	<!-- Icons with Language Protection --><link
+		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&text=+settings+search+home+bookmark+keyboard_arrow_up+download+more_horiz+slow_motion_video"
 		rel="stylesheet" />
 
 	<!-- Favicon -->
@@ -116,11 +112,7 @@
 	<header>
 		<div class="header-content">
 			<a class="brand-logo" href="/" aria-label="Unluma home">Unluma</a>
-			<div class="header-actions">
-				<button id="filterBtn" class="icon-btn" type="button" title="Filter content" aria-label="Filter content">
-					<span class="material-symbols-outlined" translate="no">tune</span>
-				</button>
-				<button id="settingsBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+			<div class="header-actions"><button id="settingsBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
 					<span class="material-symbols-outlined" translate="no">settings</span>
 				</button>
 			</div>
@@ -146,44 +138,6 @@
 		</div>
 	</main>
 
-	<!-- Modal de Vista Ampliada -->
-	<div id="imageModal" class="fullscreen-modal">
-		<div class="fullscreen-modal-wrapper">
-			<div class="fullscreen-image-wrapper">
-				<img id="modalImage" src="img/preview-image.jpg" alt="">
-			</div>
-
-			<div class="image-details-panel">
-				<!-- NUEVO: Contenedor de Paleta de Colores -->
-				<div class="color-palette-container">
-					<div class="color-palette-title">Color Palette</div>
-					<div class="color-palette">
-						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
-						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
-						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
-						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
-						<div class="color-circle" data-color="#000000" style="background-color: #000000"></div>
-					</div>
-				</div>
-				<h3 id="modalPhotographer"></h3>
-				<p id="modalDescription"></p>
-			</div>
-			<div class="image-action-buttons">
-
-				<button id="modalDownload" class="action-btn-download" aria-label="Download image">
-					<span class="material-symbols-outlined" translate="no">download</span>
-				</button>
-				<button id="modalShare" class="action-btn-share" aria-label="Share image">
-					<span class="material-symbols-outlined" translate="no">share</span>
-				</button>
-				<button class="action-btn-close">
-					<span class="material-symbols-outlined modal-close-btn" translate="no">close</span>
-				</button>
-			</div>
-
-		</div>
-	</div>
-
 
 	<div id="backToTop" class="back-to-top">
 		<span class="material-symbols-outlined" translate="no">keyboard_arrow_up</span>
@@ -201,125 +155,7 @@
 				<span class="material-symbols-outlined" translate="no">bookmark</span>
 			</button>
 		</nav>
-	</div>
-
-	<div id="filterModal" class="modal">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h2>Filter Content</h2>
-				<span class="material-symbols-outlined close" translate="no">close</span>
-			</div>
-			<div class="modal-body">
-				<div class="filter-group">
-					<label for="searchQuery"><span class="material-symbols-outlined" translate="no">search</span> Search:</label>
-					<input type="text" id="searchQuery" placeholder="Example: landscapes, animals, technology...">
-				</div>
-				<div class="filter-group">
-					<label for="orientation"><span class="material-symbols-outlined" translate="no">desktop_windows</span>
-						Orientation:</label>
-					<select id="orientation">
-						<option value="">All</option>
-						<option value="landscape">Horizontal</option>
-						<option value="portrait">Vertical</option>
-						<option value="square">Square</option>
-					</select>
-				</div>
-				<div class="filter-group">
-					<label for="color"> <span class="material-symbols-outlined" translate="no">palette</span> Main Color:</label>
-					<input type="color" id="color">
-				</div>
-				<div class="filter-group">
-					<label for="size"><span class="material-symbols-outlined" translate="no">aspect_ratio</span> Size:</label>
-					<select id="size">
-						<option value="">All</option>
-						<option value="large">Large</option>
-						<option value="medium">Medium</option>
-						<option value="small">Small</option>
-					</select>
-				</div>
-				<button id="applyFilters" class="btn-primary">Apply filters and search</button>
-
-
-				<div class="search-history">
-					<h4>Recent Searches</h4>
-					<div class="history-list">
-						<!-- El historial se cargará dinámicamente aquí -->
-					</div>
-					<button class="clear-history">Clear history</button>
-				</div>
-
-			</div>
-		</div>
-	</div>
-
-
-	<!-- Modal de Compartir -->
-	<div id="shareModal" class="share-modal-overlay">
-		<div class="share-modal-container">
-			<div class="share-modal-header">
-				<h3>Share with friends</h3>
-				<span class="share-close-btn" translate="no">&times;</span>
-			</div>
-			<div class="share-options-grid">
-				<button class="share-option-btn" data-platform="whatsapp" aria-label="Share on WhatsApp">
-					<i class="bi bi-whatsapp"></i>
-					<span>WhatsApp</span>
-				</button>
-				<button class="share-option-btn" data-platform="pinterest" aria-label="Share on Pinterest">
-					<i class="bi bi-pinterest"></i>
-					<span>Pinterest</span>
-				</button>
-				<button class="share-option-btn" data-platform="facebook" aria-label="Share on Facebook">
-					<i class="bi bi-facebook"></i>
-					<span>Facebook</span>
-				</button>
-				<button class="share-option-btn" data-platform="instagram" aria-label="Share on Instagram">
-					<i class="bi bi-instagram"></i>
-					<span>Instagram</span>
-				</button>
-				<button class="share-option-btn" data-platform="twitter" aria-label="Share on X">
-					<i class="bi bi-twitter-x"></i>
-					<span>X (Twitter)</span>
-				</button>
-				<button class="share-option-btn" data-platform="gmail" aria-label="Share via Gmail">
-					<i class="bi bi-envelope-at"></i>
-					<span>Gmail</span>
-				</button>
-			</div>
-			<div class="share-horizontal-scroll">
-				<div class="scroll-content">
-					<button class="share-option-btn horizontal-item" data-platform="whatsapp" aria-label="WhatsApp">
-						<i class="bi bi-whatsapp"></i>
-					</button>
-					<button class="share-option-btn horizontal-item" data-platform="pinterest" aria-label="Pinterest">
-						<i class="bi bi-pinterest"></i>
-					</button>
-					<button class="share-option-btn horizontal-item" data-platform="facebook" aria-label="Facebook">
-						<i class="bi bi-facebook"></i>
-					</button>
-					<button class="share-option-btn horizontal-item" data-platform="instagram" aria-label="Instagram">
-						<i class="bi bi-instagram"></i>
-					</button>
-					<button class="share-option-btn horizontal-item" data-platform="twitter" aria-label="X">
-						<i class="bi bi-twitter-x"></i>
-					</button>
-					<button class="share-option-btn horizontal-item" data-platform="gmail" aria-label="Gmail">
-						<i class="bi bi-envelope-at"></i>
-					</button>
-				</div>
-			</div>
-			<div class="share-additional-options">
-				<button class="additional-option-btn support-btn">
-					<span class="material-symbols-outlined" translate="no">favorite</span>
-					<span>Support Developer</span>
-				</button>
-				<button class="additional-option-btn share-page-btn">
-					<span class="material-symbols-outlined" translate="no">share</span>
-					<span>Share Page</span>
-				</button>
-			</div>
-		</div>
-	</div>
+	</div>	<link rel="stylesheet" href="css/videos-ui.css">
 
 	<!-- Scripts -->
 	<script src="js/masonry.js"></script>
