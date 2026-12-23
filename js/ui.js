@@ -5,7 +5,6 @@ class GalleryUI {
     this.loadingIndicator = document.getElementById("loadingIndicator");
     this.backToTopBtn = document.getElementById("backToTop");
     this.filterModal = document.getElementById("filterModal");
-    this.refreshBtn = document.getElementById("refreshBtn");
 
     // Elementos del modal de imagen
     this.imageModal = document.getElementById("imageModal");
@@ -62,13 +61,6 @@ class GalleryUI {
     if (applyFilters) {
       applyFilters.addEventListener("click", () => {
         this.applyFilters();
-      });
-    }
-
-    // Refrescar
-    if (this.refreshBtn) {
-      this.refreshBtn.addEventListener("click", () => {
-        this.refreshCurrentTab();
       });
     }
 
@@ -197,11 +189,11 @@ class GalleryUI {
     const size = document.getElementById("size").value;
 
     this.api.setFilters(query, orientation, color, size);
-    this.refreshCurrentTab();
+    this.reloadCurrentTabContent();
     this.hideFilterModal();
   }
 
-  refreshCurrentTab() {
+  reloadCurrentTabContent() {
     // Limpiar galería completamente
     this.masonry.container.innerHTML = "";
     this.masonry.createColumns();
@@ -708,7 +700,7 @@ class GalleryUI {
     }
 
     // Limpiar y cargar contenido del tab activo
-    this.refreshCurrentTab();
+    this.reloadCurrentTabContent();
   }
 
   // Inicializar sistema de videos

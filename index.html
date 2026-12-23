@@ -87,7 +87,7 @@
 	<!-- Icons with Language Protection -->
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 	<link
-		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&text=+tune+sync+close+search+desktop_landscape+colors+photo_size_select_large+keyboard_arrow_up+download+share+favorite+play_arrow+more_horiz"
+		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&text=+tune+settings+sync+close+search+desktop_landscape+colors+photo_size_select_large+keyboard_arrow_up+download+share+favorite+play_arrow+more_horiz"
 		rel="stylesheet" />
 
 	<!-- Favicon -->
@@ -115,33 +115,31 @@
 <body>
 	<header>
 		<div class="header-content">
-			<div class="content-tabs">
-				<button class="tab-button active" data-tab="images">
-					Images
-					<span class="tab-indicator"></span>
-				</button>
-				<button class="tab-button" data-tab="videos">
-					Videos
-					<span class="tab-indicator"></span>
-				</button>
-			</div>
-
+			<a class="brand-logo" href="/" aria-label="Unluma home">Unluma</a>
 			<div class="header-actions">
-				<button id="filterBtn" class="icon-btn" title="Filter content" aria-label="Filter content">
+				<button id="filterBtn" class="icon-btn" type="button" title="Filter content" aria-label="Filter content">
 					<span class="material-symbols-outlined" translate="no">tune</span>
 				</button>
-				<button id="refreshBtn" class="icon-btn" title="Refresh gallery" aria-label="Refresh gallery">
-					<span class="material-symbols-outlined" translate="no">refresh</span>
-				</button>
-				<button class="icon-btn">
-					<a href="https://t.me/unluma" target="_blank"><span class="material-symbols-outlined"
-							translate="no">groups</span></a>
+				<button id="settingsBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+					<span class="material-symbols-outlined" translate="no">settings</span>
 				</button>
 			</div>
 		</div>
 	</header>
 
 	<main class="main">
+		<div class="tab-content">
+			<div class="content-tabs">
+				<button class="tab-button active" data-tab="images" type="button">
+					Images
+					<span class="tab-indicator"></span>
+				</button>
+				<button class="tab-button" data-tab="videos" type="button">
+					Videos
+					<span class="tab-indicator"></span>
+				</button>
+			</div>
+		</div>
 		<div id="masonryContainer" class="masonry-container"></div>
 		<div id="loadingIndicator" class="loading-indicator">
 			<!-- Los skeletons se generarán dinámicamente aquí -->
