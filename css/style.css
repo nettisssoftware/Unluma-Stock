@@ -20,7 +20,7 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 15px;
+    padding: 6px 15px;
     width: 100%;
     margin: 0 auto;
 }
@@ -76,7 +76,7 @@ header {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 8px 5px;
+    padding: 3px 5px;
     gap: 1rem;
 }
 
@@ -87,7 +87,7 @@ header {
     font-size: 1rem;
     font-weight: 400;
     cursor: pointer;
-    padding: 0.5rem 0;
+    padding: 0.3rem 0;
     position: relative;
     transition: color 0.3s ease;
     display: flex;
@@ -101,7 +101,7 @@ header {
 }
 
 .tab-button.active {
-    padding: 5px 10px;
+    padding: 3px 8px;
     border-radius: 50px;
     font-weight: 400;
     color: #000000;
@@ -184,7 +184,7 @@ header {
     50% { opacity: 0.55; }
 }
 .image-info {
-    margin: 5px 8px;
+    margin: 4px 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -200,7 +200,7 @@ header {
 
 .image-actions {
     position: relative;
-    padding: 5px 5px;
+    padding: 2px 3px;
     display: flex;
     align-items: center;
     justify-content: center;

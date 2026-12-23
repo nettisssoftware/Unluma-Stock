@@ -1,6 +1,6 @@
 class MasonryLayout {
  constructor(container, options = {}) {
-  this.container=container; this.gap=Number.isFinite(options.gap)?options.gap:8;
+  this.container=container; this.gap=Number.isFinite(options.gap)?options.gap:7;
   this.columns=2; this.columnWidth=0; this.columnHeights=[]; this.items=[];
   this.lastContainerWidth=0; this.resizeObserver=null; this.init();
  }
