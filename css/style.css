@@ -940,3 +940,75 @@ header {
         background: #e9e9e9;
     }
 }
+
+/* Navegación inferior tipo píldora con efecto glass */
+.bottom-nav-shell {
+    position: fixed;
+    left: 50%;
+    bottom: 15px;
+    transform: translateX(-50%);
+    z-index: 120;
+    width: max-content;
+    max-width: calc(100vw - 30px);
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: max-content;
+}
+
+.bottom-nav-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #222;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bottom-nav-button .material-symbols-outlined {
+    font-size: 23px;
+}
+
+.bottom-nav-button.active {
+    background: rgba(0, 0, 0, 0.58);
+    color: #fff;
+}
+
+.bottom-nav-button:focus-visible {
+    outline: 2px solid rgba(0, 0, 0, 0.65);
+    outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+    .bottom-nav-button {
+        flex-basis: 44px;
+        width: 44px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-nav-button {
+        transition: none;
+    }
+}
+

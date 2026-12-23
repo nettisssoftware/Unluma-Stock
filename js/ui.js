@@ -71,6 +71,18 @@ class GalleryUI {
       });
     });
 
+    // Navegación inferior: mantener un único botón activo.
+    const bottomNavButtons = document.querySelectorAll(".bottom-nav-button");
+    bottomNavButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        bottomNavButtons.forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+      });
+    });
+
     // Modal de imagen
     const closeModalBtn = document.querySelector(".modal-close-btn");
     if (closeModalBtn) {
