@@ -6,6 +6,7 @@ class GalleryUI {
     this.backToTopBtn = document.getElementById("backToTop");
     this.currentTab = "images";
     this.videosUI = null;
+    this.createActionSheet();
     this.initEventListeners();
   }
 
@@ -32,6 +33,151 @@ class GalleryUI {
         });
       });
     });
+  }
+
+  createActionSheet() {
+    this.actionOverlay = document.createElement("div");
+    this.actionOverlay.className = "action-sheet-overlay";
+    this.actionOverlay.setAttribute("aria-hidden", "true");
+    this.actionOverlay.innerHTML = `
+      <section class="action-sheet" role="dialog" aria-modal="true" aria-label="Acciones del elemento">
+        <button class="action-sheet-close" type="button" aria-label="Cerrar"><span class="material-symbols-outlined" translate="no">close</span></button>
+        <div class="action-sheet-preview"><img class="action-sheet-thumbnail" alt="Vista previa del elemento seleccionado"></div>
+        <div class="action-sheet-actions">
+          <button class="action-sheet-action" type="button" data-action="copy"><span class="material-symbols-outlined" translate="no">link</span><span>Copiar enlace</span></button>
+          <button class="action-sheet-action" type="button" data-action="download"><span class="material-symbols-outlined" translate="no">download</span><span class="action-label">Descargar</span></button>
+          <button class="action-sheet-action" type="button" data-action="maximum"><span class="material-symbols-outlined" translate="no">high_quality</span><span>Descargar con calidad máxima</span></button>
+          <button class="action-sheet-action" type="button" data-action="share"><span class="material-symbols-outlined" translate="no">share</span><span class="share-label">Compartir</span></button>
+        </div>
+      </section>`;
+    document.body.appendChild(this.actionOverlay);
+    this.actionSheet = this.actionOverlay.querySelector(".action-sheet");
+    this.actionPreview = this.actionOverlay.querySelector(".action-sheet-thumbnail");
+    this.actionOverlay.addEventListener("click", (event) => {
+      if (event.target === this.actionOverlay) this.closeActionSheet();
+    });
+    this.actionSheet.querySelector(".action-sheet-close").addEventListener("click", () => this.closeActionSheet());
+    this.actionSheet.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", () => this.runAction(button.dataset.action));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && this.actionOverlay.classList.contains("show")) this.closeActionSheet();
+    });
+  }
+
+  openActionSheet(resource, type, thumbnailUrl) {
+    this.selectedResource = resource;
+    this.selectedResourceType = type;
+    this.actionPreview.src = thumbnailUrl || "";
+    this.actionPreview.alt = type === "video" ? "Portada del video seleccionado" : (resource.alt || "Imagen seleccionada");
+    this.actionSheet.querySelector(".action-label").textContent = type === "video" ? "Descargar video" : "Descargar imagen";
+    this.actionSheet.querySelector(".share-label").textContent = type === "video" ? "Compartir video" : "Compartir imagen";
+    this.actionOverlay.classList.add("show");
+    this.actionOverlay.setAttribute("aria-hidden", "false");
+    document.body.classList.add("action-sheet-open");
+  }
+
+  closeActionSheet() {
+    this.actionOverlay.classList.remove("show");
+    this.actionOverlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("action-sheet-open");
+  }
+
+  getVideoFile(videoData, maximum = false) {
+    const files = Array.isArray(videoData.video_files) ? videoData.video_files : [];
+    const valid = files.filter((file) => file?.link);
+    if (!valid.length) return null;
+    const dimensioned = valid.filter((file) => Number(file.width) > 0 && Number(file.height) > 0);
+    if (!dimensioned.length) return valid[0];
+    const candidates = maximum ? dimensioned : dimensioned.filter((file) => Number(file.width) * Number(file.height) <= 1920 * 1080);
+    const pool = candidates.length ? candidates : dimensioned;
+    return [...pool].sort((a, b) => Number(b.width) * Number(b.height) - Number(a.width) * Number(a.height))[0];
+  }
+
+  async runAction(action) {
+    const resource = this.selectedResource;
+    const type = this.selectedResourceType;
+    if (!resource || !type) return;
+    const standardVideo = type === "video" ? this.getVideoFile(resource, false) : null;
+    const maximumVideo = type === "video" ? this.getVideoFile(resource, true) : null;
+    const standardUrl = type === "image" ? (resource.src?.large || resource.src?.medium || resource.src?.original) : standardVideo?.link;
+    const maximumUrl = type === "image" ? (resource.src?.original || resource.src?.large) : maximumVideo?.link;
+    const pageUrl = resource.url || (type === "image" ? resource.src?.original : standardVideo?.link);
+    try {
+      if (action === "copy") {
+        if (!pageUrl) throw new Error("El recurso no tiene un enlace disponible.");
+        await navigator.clipboard.writeText(pageUrl);
+        this.showActionFeedback("Enlace copiado");
+      } else if (action === "download" || action === "maximum") {
+        const url = action === "maximum" ? maximumUrl : standardUrl;
+        if (!url) throw new Error("No hay un archivo disponible para descargar.");
+        const suffix = action === "maximum" ? "_max" : "";
+        const filename = type === "video" ? `pexels_video_${resource.id}${suffix}.mp4` : `pexels_${resource.id}${suffix}.jpg`;
+        this.downloadResource(url, filename, type);
+        this.closeActionSheet();
+      } else if (action === "share") {
+        if (!pageUrl) throw new Error("El recurso no tiene un enlace para compartir.");
+        if (typeof navigator.share === "function") {
+          await navigator.share({
+            title: type === "video" ? "Video de Pexels" : (resource.alt || "Imagen de Pexels"),
+            text: type === "video" ? "Mira este video en Unluma." : "Mira esta imagen en Unluma.",
+            url: pageUrl
+          });
+          this.closeActionSheet();
+        } else {
+          await navigator.clipboard.writeText(pageUrl);
+          this.showActionFeedback("Compartir no está disponible; enlace copiado");
+        }
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        console.error("Error en acción del recurso:", error);
+        this.showActionFeedback(error.message || "No se pudo completar la acción");
+      }
+    }
+  }
+
+  downloadResource(url, filename, type) {
+    if (type === "video") {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.rel = "noopener";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      return;
+    }
+    fetch(url).then((response) => {
+      if (!response.ok) throw new Error(`Download failed: ${response.status}`);
+      return response.blob();
+    }).then((blob) => {
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    }).catch((error) => {
+      console.error("Error al descargar el recurso:", error);
+      this.showActionFeedback("No se pudo descargar el recurso");
+    });
+  }
+
+  showActionFeedback(message) {
+    let feedback = document.querySelector(".action-sheet-feedback");
+    if (!feedback) {
+      feedback = document.createElement("div");
+      feedback.className = "action-sheet-feedback";
+      document.body.appendChild(feedback);
+    }
+    feedback.textContent = message;
+    feedback.classList.add("show");
+    window.clearTimeout(this.feedbackTimeout);
+    this.feedbackTimeout = window.setTimeout(() => feedback.classList.remove("show"), 2200);
   }
 
   handleScroll() {
@@ -170,51 +316,16 @@ class GalleryUI {
     moreBtn.setAttribute("aria-label", "Image actions");
     moreBtn.innerHTML = '<span class="material-symbols-outlined" translate="no">more_horiz</span>';
 
-    const dropdown = document.createElement("div");
-    dropdown.className = "dropdown-menu";
-
-    const downloadBtn = document.createElement("button");
-    downloadBtn.className = "dropdown-item";
-    downloadBtn.type = "button";
-    downloadBtn.innerHTML = '<span class="material-symbols-outlined" translate="no">download</span> Descargar';
-    downloadBtn.addEventListener("click", () => {
-      this.downloadImage(photo.src.original, photo.alt || "imagen_pexels");
-    });
-
-    dropdown.appendChild(downloadBtn);
     moreBtn.addEventListener("click", (event) => {
       event.stopPropagation();
-      dropdown.classList.toggle("show");
+      this.openActionSheet(photo, "image", photo.src?.medium || photo.src?.large || photo.src?.original);
     });
-    document.addEventListener("click", () => dropdown.classList.remove("show"));
-
     actions.appendChild(moreBtn);
-    actions.appendChild(dropdown);
     info.appendChild(photographer);
     info.appendChild(actions);
     item.appendChild(img);
     item.appendChild(info);
     return item;
-  }
-
-  downloadImage(url, filename) {
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Download failed: ${response.status}`);
-        return response.blob();
-      })
-      .then((blob) => {
-        const blobUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = filename;
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        window.URL.revokeObjectURL(blobUrl);
-        link.remove();
-      })
-      .catch((error) => console.error("Error al descargar la imagen:", error));
   }
 
   hideLoadingIndicator() {
@@ -237,7 +348,7 @@ class GalleryUI {
   }
 
   initializeVideosUI() {
-    this.videosUI = new VideosUI(this.masonry, this.api);
+    this.videosUI = new VideosUI(this.masonry, this.api, this);
   }
 
   clearGallery() {
@@ -247,9 +358,10 @@ class GalleryUI {
 }
 
 class VideosUI {
-  constructor(masonry, api) {
+  constructor(masonry, api, galleryUI) {
     this.masonry = masonry;
     this.api = api;
+    this.galleryUI = galleryUI;
     this.isLoadingVideos = false;
   }
 
@@ -298,56 +410,16 @@ class VideosUI {
     moreBtn.setAttribute("aria-label", "Video actions");
     moreBtn.innerHTML = '<span class="material-symbols-outlined" translate="no">more_horiz</span>';
 
-    const dropdown = document.createElement("div");
-    dropdown.className = "dropdown-menu";
-
-    const downloadBtn = document.createElement("button");
-    downloadBtn.className = "dropdown-item";
-    downloadBtn.type = "button";
-    downloadBtn.innerHTML = '<span class="material-symbols-outlined" translate="no">download</span> Descargar';
-    downloadBtn.addEventListener("click", () => this.downloadVideo(videoData));
-
-    dropdown.appendChild(downloadBtn);
     moreBtn.addEventListener("click", (event) => {
       event.stopPropagation();
-      dropdown.classList.toggle("show");
+      this.galleryUI.openActionSheet(videoData, "video", videoData.video_pictures?.[0]?.picture || "");
     });
-    document.addEventListener("click", () => dropdown.classList.remove("show"));
-
     actions.appendChild(moreBtn);
-    actions.appendChild(dropdown);
     info.appendChild(videographer);
     info.appendChild(actions);
     item.appendChild(thumbnail);
     item.appendChild(info);
     return item;
-  }
-
-  downloadVideo(videoData) {
-    const files = Array.isArray(videoData.video_files) ? videoData.video_files : [];
-    const validFiles = files.filter((file) => file?.link);
-    if (!validFiles.length) return;
-
-    const withDimensions = validFiles.filter((file) => Number(file.width) > 0 && Number(file.height) > 0);
-    const maxBalancedPixels = 1920 * 1080;
-    const balancedFiles = withDimensions.filter((file) => Number(file.width) * Number(file.height) <= maxBalancedPixels);
-    const candidates = balancedFiles.length ? balancedFiles : withDimensions;
-    const selected = candidates.length
-      ? [...candidates].sort((a, b) => {
-          const pixelsA = Number(a.width) * Number(a.height);
-          const pixelsB = Number(b.width) * Number(b.height);
-          return balancedFiles.length ? pixelsB - pixelsA : pixelsA - pixelsB;
-        })[0]
-      : validFiles[0];
-
-    const link = document.createElement("a");
-    link.href = selected.link;
-    link.download = `pexels_video_${videoData.id}.mp4`;
-    link.rel = "noopener";
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
   }
 
   formatDuration(seconds) {
