@@ -97,4 +97,21 @@ class PexelsAPI {
         const url = this.buildUrl(this.videosBaseURL, 'popular', params);
         return this.fetchCollection(url, pagination.page, 'videos', 'videos');
     }
+
+    async fetchImageById(id) {
+        if (!id) throw new Error('Falta el ID de la imagen.');
+        return this.requestJson(this.buildUrl(this.baseURL, 'photos/' + encodeURIComponent(id)));
+    }
+    async fetchVideoById(id) {
+        if (!id) throw new Error('Falta el ID del video.');
+        return this.requestJson(this.buildUrl(this.videosBaseURL, 'videos/' + encodeURIComponent(id)));
+    }
+    async searchRelatedImages(query, perPage = 16) {
+        if (!query) return { photos: [] };
+        return this.requestJson(this.buildUrl(this.baseURL, 'search', { query, page: 1, per_page: Math.min(80, perPage) }));
+    }
+    async searchRelatedVideos(query, perPage = 16) {
+        if (!query) return { videos: [] };
+        return this.requestJson(this.buildUrl(this.videosBaseURL, 'search', { query, page: 1, per_page: Math.min(80, perPage) }));
+    }
 }
