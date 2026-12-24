@@ -90,3 +90,6 @@ class MasonryLayout {
  getLayoutStats(){return {totalItems:this.items.length,columns:this.columns,columnHeights:[...this.columnHeights],algorithm:'pinterest-absolute'};}
  forceRedistribution(){this.reorganize();}
 }
+
+// Layout compartido por el feed y los recursos relacionados.
+window.MasonryLayout = MasonryLayout;

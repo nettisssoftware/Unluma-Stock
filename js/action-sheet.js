@@ -73,3 +73,6 @@ class ResourceActionSheet {
     this.feedbackTimeout=setTimeout(()=>el.classList.remove("show"),2200);
   }
 }
+
+// Exposición explícita para otras páginas que cargan este archivo como script clásico.
+window.ResourceActionSheet = ResourceActionSheet;

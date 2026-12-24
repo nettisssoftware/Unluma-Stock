@@ -115,3 +115,7 @@ class PexelsAPI {
         return this.requestJson(this.buildUrl(this.videosBaseURL, 'search', { query, page: 1, per_page: Math.min(80, perPage) }));
     }
 }
+
+
+// API compartida entre el feed y la página de detalles.
+window.PexelsAPI = PexelsAPI;

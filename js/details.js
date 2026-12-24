@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   const key="Xg9GyCn2b6NViQp4vdVsvk9ct8l34qmGcoBECc7b2MuQiv7T3B56wLHL";
   const params=new URLSearchParams(location.search),id=params.get("id");
   let type=params.get("type"),resource=null;
-  const api=new PexelsAPI(key),status=document.getElementById("detailsStatus");
+  const api=new window.PexelsAPI(key),status=document.getElementById("detailsStatus");
   const stage=document.getElementById("resourceStage"),host=document.getElementById("resourceMedia");
   const metadata=document.getElementById("resourceMetadata"),related=document.getElementById("relatedSection");
   const relatedStatus=document.getElementById("relatedStatus");
@@ -13,9 +13,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     else{try{resource=await api.fetchImageById(id);type="image";}catch(e){resource=await api.fetchVideoById(id);type="video";}}
     if(!resource||!resource.id)throw new Error("Recurso no encontrado");
     status.hidden=true;stage.hidden=false;
-    const actions=new ResourceActionSheet();
+    if(typeof window.ResourceActionSheet!=='function')throw new Error('No se cargó js/action-sheet.js antes de js/details.js');
+    const actions=new window.ResourceActionSheet();
     const back=document.createElement("button");back.className="details-floating details-back";back.type="button";back.setAttribute("aria-label","Regresar al feed");back.innerHTML='<span class="material-symbols-outlined">arrow_back_ios_new</span>';
-    back.addEventListener("click",function(){if(history.length>1)history.back();else location.href="index.html";});
+    back.addEventListener("click",function(){location.href="index.html";});
     const more=document.createElement("button");more.className="details-floating details-actions";more.type="button";more.setAttribute("aria-label","Acciones del recurso");more.innerHTML='<span class="material-symbols-outlined">more_vert</span>';
     more.addEventListener("click",function(){actions.open(resource,type,type==="image"?(resource.src?.medium||resource.src?.large):(resource.image||resource.video_pictures?.[0]?.picture));});
     host.append(back,more);
@@ -109,13 +110,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     try{
       const result=kind==="image"?await api.searchRelatedImages(query,16):await api.searchRelatedVideos(query,16);
       const items=kind==="image"?result.photos:result.videos;if(!items?.length){relatedStatus.textContent="No se encontraron recursos relacionados.";return;}
-      const layout=new MasonryLayout(document.getElementById("relatedMasonry"),{gap:7});
+      const layout=new window.MasonryLayout(document.getElementById("relatedMasonry"),{gap:7});
       const skeletons=layout.addSkeletonItems(items.map(x=>({kind,aspectRatio:x.width&&x.height?x.width/x.height:(kind==="video"?16/9:4/3)})));
       const urls=items.map(x=>kind==="image"?x.src?.medium:x.video_pictures?.[0]?.picture);
       await Promise.all(urls.map(url=>new Promise(resolve=>{if(!url){resolve();return;}const im=new Image();im.onload=resolve;im.onerror=resolve;im.src=url;})));
       items.forEach((x,i)=>{
         const el=document.createElement("article");el.className="masonry-item resource-card";
-        const im=document.createElement("img");im.src=urls[i]||"";im.alt=kind==="image"?(x.alt||"Imagen relacionada"):(x.user?.name||"Video relacionado");im.loading="lazy";el.appendChild(im);
+        const im=document.createElement("img");im.src=urls[i]||"";im.alt=kind==="image"?(x.alt||"Imagen relacionada"):(x.user?.name||"Video relacionado");im.loading="eager";
+        const mediaWidth=Number(x.width)>0?Number(x.width):4,mediaHeight=Number(x.height)>0?Number(x.height):3;
+        im.width=mediaWidth;im.height=mediaHeight;im.style.aspectRatio=mediaWidth+" / "+mediaHeight;im.style.width="100%";im.style.height="auto";el.appendChild(im);
         const info=document.createElement("div");info.className=kind==="image"?"image-info":"video-info";const author=document.createElement("span");author.className=kind==="image"?"photographer":"videographer";author.textContent=kind==="image"?(x.photographer||"Pexels"):(x.user?.name||"Pexels");info.appendChild(author);el.appendChild(info);
         el.addEventListener("click",()=>{location.href="details.html?id="+encodeURIComponent(x.id)+"&type="+kind;});
         layout.replaceItem(skeletons[i],el);
